@@ -2,11 +2,12 @@
 
 Official language-independent licensing protocol, specifications, contracts, and conformance test suite for web applications powered by Fonitas.
 
-**Draft 0.1 · review only.** This repository defines the proposed server-side domain profile. No public API deployment or SDK release is implied. Existing Selfhosted and native certificates keep their current contracts.
+**Draft 0.2 · review only.** This repository defines the proposed server-side domain profile. No public API deployment or SDK release is implied. Existing Selfhosted and native certificates keep their current contracts.
 
 - [Protocol and integration rules](protocol/v1.md)
 - [Machine-readable certificate contract](protocol/profile.json)
-- [Shared signed vectors](vectors/domain.json)
+- [Application vectors](vectors/domain.json) require an application UUID.
+- [Standalone platform vectors](vectors/platform.json) forbid an application UUID, even after an OEM connection.
 - [Executable reference checks](tests/check.mjs)
 
 Run from the repository root with Node 22+ and PHP 8.4+ with Sodium.
