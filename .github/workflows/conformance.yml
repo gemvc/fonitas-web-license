@@ -1,0 +1,18 @@
+name: Domain conformance
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  vectors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium
+      - run: node tests/check.mjs
+      - run: php -d ffi.enable=false tests/signatures.php

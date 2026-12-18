@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "header": {"alg":"Ed25519","typ":"fonitas-web-license+jwt"},
+  "audience": "fonitas-web-license",
+  "purpose": "WEB_APPLICATION",
+  "binding": "DOMAIN",
+  "statuses": ["TRIAL","ACTIVE"],
+  "maxLifetimeSeconds": 86400,
+  "refreshSeconds": 3600,
+  "maxTokenBytes": 8192,
+  "required": ["v","iss","aud","purpose","binding","sub","application_id","installation_id","organization_id","origin","jti","generation","status","iat","nbf","exp","valid_until","refresh_after","offline_grace_until","tier","features"]
+}
