@@ -23,6 +23,8 @@ The Node check evaluates the complete fixture decisions. The PHP check independe
 
 Keep PHP, TypeScript, Python, Ruby and other SDKs independently versioned. Pin a reviewed protocol commit. Feed each vector's compact token, trusted key, expected site context and fixed clock to the SDK. Assert the decision, including signature-valid policy failures. Run the same suite before each release. Add transport, storage, concurrency and key rotation tests per runtime. A green signature check alone does not establish conformance.
 
-## Rollout
+## Rollout & Adoption Status
 
-Review the draft against the issuer first. Add backend support in parallel with legacy routes, qualify the PHP SDK, then migrate one pilot installation explicitly. Preserve existing credentials until the new enrollment succeeds. Node.js is the next proposed SDK. The native device protocol and Rust ABI are outside this change.
+- **Central Issuer (`gemvc/symfony_fonitas`):** `SELFHOSTED_PLATFORM` endpoints (`POST /api/v1/license/web/activate`, `/refresh`, `/deactivate`) are implemented in parallel with legacy `/license/selfhosted/*` routes (see `contracts/openapi/fonitas-v1.yaml`).
+- **PHP Platform Consumer (`gemvc/fonitas-stcms-app-platform`):** `WebLicenseCertificate`, `WebLicenseAuthority`, and `RuntimeLicense` (`FONITAS_LICENSE_PROTOCOL=web_v1` / `FONITAS_INSTALLATION_ID`) are implemented and verified in CI (`tests/web-license-v1-unit.php`) against the pinned `vectors/platform.json` and cross-profile `vectors/domain.json` vectors, keeping strict separation from legacy `EdDSA`/`JWT` tokens.
+- **Next Steps:** Extract/publish standalone versioned PHP and Node.js SDKs for `WEB_APPLICATION` developer app licensing, then migrate pilot installations explicitly while preserving existing credentials until new enrollment succeeds. The native device protocol and Rust ABI remain outside this specification.
