@@ -23,17 +23,59 @@ function run(file, purpose, opposite = false) {
     assert(x && b.toString('base64url') === x);
     return b;
   }
-  // Fixture-only parser. Production implementations must also reject duplicate JSON keys.
+  function hasDuplicateJsonKeys(json) {
+    const stack = [];
+    for (let i = 0; i < json.length; i++) {
+      const ch = json[i];
+      if (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n') continue;
+      if (ch === '{') { stack.push({type: 'obj', keys: new Set(), expectKey: true}); continue; }
+      if (ch === '[') { stack.push({type: 'arr', expectKey: false}); continue; }
+      if (ch === '}' || ch === ']') { stack.pop(); continue; }
+      if (ch === ',') {
+        const top = stack[stack.length - 1];
+        if (top && top.type === 'obj') top.expectKey = true;
+        continue;
+      }
+      if (ch === ':') {
+        const top = stack[stack.length - 1];
+        if (top && top.type === 'obj') top.expectKey = false;
+        continue;
+      }
+      if (ch === '"') {
+        const start = i++;
+        while (i < json.length) {
+          if (json[i] === '\\') { i += 2; continue; }
+          if (json[i] === '"') break;
+          i++;
+        }
+        const raw = json.slice(start, i + 1);
+        const top = stack[stack.length - 1];
+        if (top && top.type === 'obj' && top.expectKey) {
+          const decoded = JSON.parse(raw);
+          if (top.keys.has(decoded)) return true;
+          top.keys.add(decoded);
+        }
+      }
+    }
+    return false;
+  }
+  assert.equal(hasDuplicateJsonKeys('{"a":1,"a":2}'), true);
+  assert.equal(hasDuplicateJsonKeys('{"a":{"b":1,"b":2}}'), true);
+  assert.equal(hasDuplicateJsonKeys('{"a":1,"b":{"a":2}}'), false);
   function decide({token,now}) {
     const parts = token.split('.');
     assert(parts.length === 3 && token.length <= p.maxTokenBytes);
     const [h,b,s] = parts.map(decode);
     const signature = verify(null,Buffer.from(parts[0]+'.'+parts[1]),publicKey,s);
     if (!signature) return 'signature';
-    const header = JSON.parse(h);
+    const hStr = h.toString('utf8');
+    if (hasDuplicateJsonKeys(hStr)) return 'header';
+    const header = JSON.parse(hStr);
     if (!fields(header,['alg','typ','kid']) || header.alg !== p.header.alg ||
         header.typ !== p.header.typ || header.kid !== key.kid || !id(header.kid)) return 'header';
-    const t = JSON.parse(b);
+    const bStr = b.toString('utf8');
+    if (hasDuplicateJsonKeys(bStr)) return 'profile';
+    const t = JSON.parse(bStr);
     if (!fields(t,[...p.required,...profile.extraIds]) || t.v !== p.version || t.aud !== profile.audience ||
         t.purpose !== purpose || t.binding !== p.binding) return 'profile';
     if (!Object.entries(c.scope).every(([k,v])=>t[k] === v) ||
